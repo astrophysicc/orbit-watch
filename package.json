@@ -1,0 +1,22 @@
+{
+  "name": "space-tracker-app",
+  "version": "1.0.0",
+  "description": "Space Tracker — ISS, Moon, planets, sky map, NASA APOD & space weather",
+  "main": "index.html",
+  "scripts": {
+    "serve": "http-server -p 3700 -c-1 .",
+    "sync": "node copy-web.mjs && cap sync android",
+    "open:android": "cap open android",
+    "icons": "node gen-icons.mjs && @capacitor/assets generate --android --iconBackgroundColor #05021a --splashBackgroundColor #05021a"
+  },
+  "keywords": ["space", "iss", "astronomy", "nasa"],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@capacitor/android": "^8.4.1",
+    "@capacitor/cli": "^8.4.1",
+    "@capacitor/core": "^8.4.1",
+    "sharp": "^0.35.2"
+  }
+}

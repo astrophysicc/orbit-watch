@@ -1,0 +1,44 @@
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="bg" cx="0.5" cy="0.4" r="0.75">
+      <stop offset="0%" stop-color="#2d1b8e"/>
+      <stop offset="55%" stop-color="#1a0d4d"/>
+      <stop offset="100%" stop-color="#0a0524"/>
+    </radialGradient>
+    <radialGradient id="planet" cx="0.38" cy="0.34" r="0.8">
+      <stop offset="0%" stop-color="#e9d5ff"/>
+      <stop offset="45%" stop-color="#a78bfa"/>
+      <stop offset="100%" stop-color="#5b21b6"/>
+    </radialGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="50%" stop-color="#fb923c"/>
+      <stop offset="100%" stop-color="#c4b5fd"/>
+    </linearGradient>
+  </defs>
+  <!-- Background -->
+  <rect width="512" height="512" rx="115" fill="url(#bg)"/>
+  <!-- Stars -->
+  <g fill="#ffffff">
+    <circle cx="90" cy="110" r="3.5" opacity="0.9"/>
+    <circle cx="420" cy="90" r="2.5" opacity="0.7"/>
+    <circle cx="440" cy="200" r="3" opacity="0.8"/>
+    <circle cx="70" cy="300" r="2.5" opacity="0.6"/>
+    <circle cx="130" cy="420" r="3" opacity="0.8"/>
+    <circle cx="400" cy="410" r="2.5" opacity="0.7"/>
+    <circle cx="350" cy="150" r="2" opacity="0.6"/>
+    <circle cx="180" cy="80" r="2" opacity="0.7"/>
+  </g>
+  <!-- 4-point sparkles -->
+  <g fill="#c4b5fd">
+    <path d="M410 300 l5 18 18 5 -18 5 -5 18 -5 -18 -18 -5 18 -5 z"/>
+    <path d="M95 200 l4 13 13 4 -13 4 -4 13 -4 -13 -13 -4 13 -4 z"/>
+  </g>
+  <!-- Ringed planet -->
+  <ellipse cx="256" cy="270" rx="180" ry="52" fill="none" stroke="url(#ring)" stroke-width="16" opacity="0.55" transform="rotate(-22 256 270)"/>
+  <circle cx="256" cy="256" r="108" fill="url(#planet)"/>
+  <ellipse cx="220" cy="220" rx="34" ry="20" fill="#e9d5ff" opacity="0.4"/>
+  <circle cx="300" cy="290" r="18" fill="#3b1d8f" opacity="0.35"/>
+  <circle cx="240" cy="300" r="11" fill="#3b1d8f" opacity="0.3"/>
+  <ellipse cx="256" cy="270" rx="180" ry="52" fill="none" stroke="url(#ring)" stroke-width="16" opacity="0.95" transform="rotate(-22 256 270)" stroke-dasharray="270 600"/>
+</svg>

@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Space Tracker</title>
+
+<!-- PWA / installable app -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#7c3aed">
+<meta name="description" content="Track the ISS, Moon phases, planets, eclipses, meteor showers, the night sky, NASA's photo of the day, and space weather.">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Space Tracker">
+<meta name="mobile-web-app-capable" content="yes">
+
+<script src="https://unpkg.com/globe.gl@2.27.0/dist/globe.gl.min.js"></script>
+<script src="https://unpkg.com/satellite.js@4.1.3/dist/satellite.min.js"></script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<!-- Loading screen -->
+<div id="loading-screen">
+  <div class="load-orbit">
+    <div class="load-sun">🌌</div>
+    <div class="load-ring r1"><span class="load-planet">🛰️</span></div>
+    <div class="load-ring r2"><span class="load-planet">🪐</span></div>
+    <div class="load-ring r3"><span class="load-planet">🌙</span></div>
+  </div>
+  <div class="load-title">SPACE TRACKER</div>
+  <div class="load-bar-wrap"><div class="load-bar" id="load-bar"></div></div>
+  <div class="load-status" id="load-status">Initializing systems…</div>
+</div>
+
+<!-- Animated cosmic background -->
+<div id="cosmos-bg">
+  <div class="galaxy"></div>
+  <div class="galaxy2"></div>
+  <div class="cloud-glow c1"></div>
+  <div class="cloud-glow c2"></div>
+  <div class="shooting-star s1"></div>
+  <div class="shooting-star s2"></div>
+  <div class="shooting-star s3"></div>
+</div>
+
+<div id="app">
+  <!-- Sidebar -->
+  <nav id="sidebar">
+    <div class="logo" onclick="showSection('home')">🌌</div>
+    <button class="nav-btn active" data-sec="home" onclick="showSection('home')">
+      🏠<span class="tooltip">Home</span>
+    </button>
+    <button class="nav-btn" data-sec="iss" onclick="showSection('iss')">
+      🛰️<span class="tooltip">ISS Tracker</span>
+    </button>
+    <button class="nav-btn" data-sec="moon" onclick="showSection('moon')">
+      🌙<span class="tooltip">Moon Calendar</span>
+    </button>
+    <button class="nav-btn" data-sec="planets" onclick="showSection('planets')">
+      🪐<span class="tooltip">Planet Visibility</span>
+    </button>
+    <button class="nav-btn" data-sec="events" onclick="showSection('events')">
+      ☀️<span class="tooltip">Solar Events</span>
+    </button>
+    <button class="nav-btn" data-sec="starchart" onclick="showSection('starchart')">
+      ⭐<span class="tooltip">Star Chart</span>
+    </button>
+    <button class="nav-btn" data-sec="apod" onclick="showSection('apod')">
+      📸<span class="tooltip">NASA APOD</span>
+    </button>
+    <button class="nav-btn" data-sec="weather" onclick="showSection('weather')">
+      🌤️<span class="tooltip">Space Weather</span>
+    </button>
+  </nav>
+
+  <!-- Main -->
+  <div id="main">
+    <!-- Location bar -->
+    <div id="location-bar">
+      📍 <span id="loc-text">Detecting location…</span>
+      <button onclick="requestLocation()">Update</button>
+    </div>
+
+    <!-- HOME / Landing -->
+    <div id="sec-home" class="section active">
+      <div class="home-hero">
+        <div class="home-hero-bg"></div>
+        <div class="home-hero-content">
+          <div class="home-badge">✨ Your window to the cosmos</div>
+          <h1 class="home-title">Explore the Universe<br>from your screen</h1>
+          <p class="home-sub">Track the International Space Station in real time, follow the Moon and planets, catch eclipses and meteor showers, chart the stars, and watch space weather — all in one place.</p>
+          <button class="home-cta" onclick="showSection('iss')">🚀 Launch Tracker</button>
+          <button class="home-install" id="install-btn" onclick="installApp()" style="display:none">⬇️ Install App</button>
+        </div>
+        <div class="home-hero-planet">
+          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="hp" cx="0.38" cy="0.34" r="0.8">
+                <stop offset="0%" stop-color="#c4b5fd"/>
+                <stop offset="50%" stop-color="#7c3aed"/>
+                <stop offset="100%" stop-color="#2e1065"/>
+              </radialGradient>
+              <linearGradient id="hpring" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fbbf24"/>
+                <stop offset="50%" stop-color="#fb923c"/>
+                <stop offset="100%" stop-color="#a78bfa"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="100" cy="100" rx="92" ry="26" fill="none" stroke="url(#hpring)" stroke-width="7" opacity="0.5" transform="rotate(-20 100 100)"/>
+            <circle cx="100" cy="100" r="58" fill="url(#hp)"/>
+            <ellipse cx="82" cy="80" rx="16" ry="10" fill="#c4b5fd" opacity="0.35"/>
+            <circle cx="122" cy="116" r="8" fill="#1e1b4b" opacity="0.3"/>
+            <circle cx="94" cy="124" r="5" fill="#1e1b4b" opacity="0.25"/>
+            <ellipse cx="100" cy="100" rx="92" ry="26" fill="none" stroke="url(#hpring)" stroke-width="7" opacity="0.95" transform="rotate(-20 100 100)" stroke-dasharray="150 320"/>
+          </svg>
+        </div>
+      </div>
+
+      <h3 class="home-section-label">Explore the features</h3>
+      <div class="home-cards">
+        <div class="home-card" onclick="showSection('iss')">
+          <div class="hc-icon" style="--g1:#7c3aed;--g2:#a78bfa">🛰️</div>
+          <div class="hc-title">ISS Tracker</div>
+          <div class="hc-desc">Live 3D globe, orbital path, crew &amp; pass predictions</div>
+        </div>
+        <div class="home-card" onclick="showSection('moon')">
+          <div class="hc-icon" style="--g1:#6366f1;--g2:#c4b5fd">🌙</div>
+          <div class="hc-title">Moon Calendar</div>
+          <div class="hc-desc">Phases, illumination, moonrise/set &amp; full-moon countdown</div>
+        </div>
+        <div class="home-card" onclick="showSection('planets')">
+          <div class="hc-icon" style="--g1:#9333ea;--g2:#e879f9">🪐</div>
+          <div class="hc-title">Planet Visibility</div>
+          <div class="hc-desc">Which planets are up tonight, where &amp; when to look</div>
+        </div>
+        <div class="home-card" onclick="showSection('events')">
+          <div class="hc-icon" style="--g1:#f59e0b;--g2:#fbbf24">☀️</div>
+          <div class="hc-title">Solar Events</div>
+          <div class="hc-desc">Eclipses, solstices, equinoxes &amp; meteor shower peaks</div>
+        </div>
+        <div class="home-card" onclick="showSection('starchart')">
+          <div class="hc-icon" style="--g1:#7c3aed;--g2:#38bdf8">⭐</div>
+          <div class="hc-title">Star Chart</div>
+          <div class="hc-desc">Interactive sky map — tap any star to learn more</div>
+        </div>
+        <div class="home-card" onclick="showSection('apod')">
+          <div class="hc-icon" style="--g1:#db2777;--g2:#a78bfa">📸</div>
+          <div class="hc-title">NASA Photo</div>
+          <div class="hc-desc">Astronomy Picture of the Day with full explanation</div>
+        </div>
+        <div class="home-card" onclick="showSection('weather')">
+          <div class="hc-icon" style="--g1:#0ea5e9;--g2:#34d399">🌤️</div>
+          <div class="hc-title">Space Weather</div>
+          <div class="hc-desc">Solar flares, geomagnetic storms &amp; aurora forecast</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ISS Tracker -->
+    <div id="sec-iss" class="section">
+      <!-- Flying rocket ship -->
+      <div id="rocket-ship">
+        <svg width="120" height="60" viewBox="0 0 120 60" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="rkBody" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ede9fe"/>
+              <stop offset="45%" stop-color="#c4b5fd"/>
+              <stop offset="100%" stop-color="#8b5cf6"/>
+            </linearGradient>
+            <linearGradient id="rkWing" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#7c3aed"/>
+              <stop offset="100%" stop-color="#4c1d95"/>
+            </linearGradient>
+            <radialGradient id="rkWindow" cx="0.4" cy="0.35" r="0.7">
+              <stop offset="0%" stop-color="#a5f3fc"/>
+              <stop offset="60%" stop-color="#22d3ee"/>
+              <stop offset="100%" stop-color="#0e7490"/>
+            </radialGradient>
+            <linearGradient id="rkFlame" x1="1" y1="0" x2="0" y2="0">
+              <stop offset="0%" stop-color="#fbbf24"/>
+              <stop offset="50%" stop-color="#fb923c"/>
+              <stop offset="100%" stop-color="#ef4444"/>
+            </linearGradient>
+          </defs>
+          <!-- Flame trail (points left/back) -->
+          <g class="rk-flame-outer">
+            <path d="M18 30 Q -14 24 -34 30 Q -14 36 18 30 Z" fill="url(#rkFlame)" opacity="0.45"/>
+          </g>
+          <g class="rk-flame">
+            <path d="M20 30 Q 0 26 -16 30 Q 0 34 20 30 Z" fill="url(#rkFlame)"/>
+            <path d="M20 30 Q 8 28 -2 30 Q 8 32 20 30 Z" fill="#fef3c7"/>
+          </g>
+          <!-- Rear fins -->
+          <path d="M30 24 L18 12 L40 22 Z" fill="url(#rkWing)"/>
+          <path d="M30 36 L18 48 L40 38 Z" fill="url(#rkWing)"/>
+          <!-- Main body (nose points right, direction of travel) -->
+          <path d="M28 22 L78 22 Q 104 24 116 30 Q 104 36 78 38 L28 38 Q 22 30 28 22 Z" fill="url(#rkBody)"/>
+          <!-- Body shading -->
+          <path d="M28 38 L78 38 Q 104 36 116 30 Q 100 33 78 33 L30 33 Q 27 36 28 38 Z" fill="#7c3aed" opacity="0.35"/>
+          <!-- Nose tip -->
+          <path d="M100 26 Q 114 28 116 30 Q 114 32 100 34 Z" fill="#fb7185"/>
+          <!-- Cockpit window -->
+          <circle cx="58" cy="30" r="7.5" fill="#1e1b4b"/>
+          <circle cx="58" cy="30" r="6" fill="url(#rkWindow)"/>
+          <circle cx="55.5" cy="27.5" r="1.8" fill="#fff" opacity="0.85"/>
+          <!-- Body stripe -->
+          <rect x="40" y="28.5" width="26" height="3" rx="1.5" fill="#fff" opacity="0.5"/>
+          <!-- Top fin -->
+          <path d="M70 22 L74 12 L82 22 Z" fill="url(#rkWing)"/>
+        </svg>
+      </div>
+
+      <!-- Illustrated corner planets -->
+      <div class="deco-planet dp1">
+        <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="pl1" cx="0.38" cy="0.34" r="0.75">
+              <stop offset="0%" stop-color="#c4b5fd"/>
+              <stop offset="55%" stop-color="#7c3aed"/>
+              <stop offset="100%" stop-color="#3b1d8f"/>
+            </radialGradient>
+            <linearGradient id="pl1ring" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fbbf24"/>
+              <stop offset="50%" stop-color="#fb923c"/>
+              <stop offset="100%" stop-color="#a78bfa"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="60" cy="60" rx="56" ry="16" fill="none" stroke="url(#pl1ring)" stroke-width="5" opacity="0.55" transform="rotate(-22 60 60)"/>
+          <circle cx="60" cy="60" r="34" fill="url(#pl1)"/>
+          <ellipse cx="50" cy="48" rx="10" ry="6" fill="#c4b5fd" opacity="0.4"/>
+          <circle cx="72" cy="68" r="5" fill="#1e1b4b" opacity="0.3"/>
+          <circle cx="56" cy="72" r="3" fill="#1e1b4b" opacity="0.25"/>
+          <ellipse cx="60" cy="60" rx="56" ry="16" fill="none" stroke="url(#pl1ring)" stroke-width="5" opacity="0.9" transform="rotate(-22 60 60)" stroke-dasharray="88 200"/>
+        </svg>
+      </div>
+      <div class="deco-planet dp2">
+        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="pl2" cx="0.36" cy="0.32" r="0.78">
+              <stop offset="0%" stop-color="#fcd34d"/>
+              <stop offset="50%" stop-color="#fb923c"/>
+              <stop offset="100%" stop-color="#9a3412"/>
+            </radialGradient>
+            <clipPath id="pl2clip"><circle cx="50" cy="50" r="40"/></clipPath>
+          </defs>
+          <circle cx="50" cy="50" r="40" fill="url(#pl2)"/>
+          <g clip-path="url(#pl2clip)" opacity="0.45">
+            <path d="M10 38 Q 50 30 90 38" stroke="#7c2d12" stroke-width="5" fill="none"/>
+            <path d="M10 52 Q 50 46 90 52" stroke="#fde68a" stroke-width="4" fill="none"/>
+            <path d="M10 66 Q 50 60 90 66" stroke="#7c2d12" stroke-width="6" fill="none"/>
+          </g>
+          <ellipse cx="40" cy="38" rx="8" ry="5" fill="#fff" opacity="0.3"/>
+        </svg>
+      </div>
+      <div class="deco-planet dp3">
+        <svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="pl3" cx="0.35" cy="0.32" r="0.8">
+              <stop offset="0%" stop-color="#e0e7ff"/>
+              <stop offset="55%" stop-color="#818cf8"/>
+              <stop offset="100%" stop-color="#3730a3"/>
+            </radialGradient>
+          </defs>
+          <circle cx="40" cy="40" r="30" fill="url(#pl3)"/>
+          <circle cx="32" cy="34" r="6" fill="#312e81" opacity="0.35"/>
+          <circle cx="50" cy="48" r="4" fill="#312e81" opacity="0.3"/>
+          <circle cx="44" cy="28" r="3" fill="#312e81" opacity="0.3"/>
+          <ellipse cx="32" cy="30" rx="6" ry="4" fill="#fff" opacity="0.4"/>
+        </svg>
+      </div>
+
+      <div id="globe-container"></div>
+      <div id="iss-scroll">
+        <div class="sec-header">
+          <span class="deco-icon">🛰️</span>
+          <h2>ISS Tracker</h2>
+          <span class="badge live">LIVE</span>
+        </div>
+        <div class="stat-grid" id="iss-stats">
+          <div class="stat"><div class="label">Altitude</div><div class="value" id="iss-alt">—</div><span class="unit">km</span></div>
+          <div class="stat"><div class="label">Velocity</div><div class="value" id="iss-vel">—</div><span class="unit">km/s</span></div>
+          <div class="stat"><div class="label">Latitude</div><div class="value" id="iss-lat">—</div><span class="unit">°</span></div>
+          <div class="stat"><div class="label">Longitude</div><div class="value" id="iss-lng">—</div><span class="unit">°</span></div>
+          <div class="stat"><div class="label">Period</div><div class="value" id="iss-period">92.6</div><span class="unit">min</span></div>
+          <div class="stat"><div class="label">Visibility</div><div class="value" id="iss-vis" style="font-size:14px">—</div></div>
+        </div>
+
+        <div class="card" style="margin-top:16px">
+          <h3>Current Crew</h3>
+          <div class="crew-grid" id="crew-grid"><div class="loader"></div></div>
+        </div>
+
+        <div class="card">
+          <h3>Upcoming Passes <span style="font-size:11px;color:var(--muted)">(from your location)</span></h3>
+          <div id="pass-list"><div class="loader"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Moon Calendar -->
+    <div id="sec-moon" class="section">
+      <div class="sec-header">
+        <span class="deco-icon">🌙</span>
+        <h2>Moon Phase Calendar</h2>
+      </div>
+      <div class="intro-banner">
+        <div class="ib-deco">🌖</div>
+        <div class="ib-title">Track the Moon through the month</div>
+        <div class="ib-sub">Daily phases with illumination percentage, moonrise &amp; moonset for your location, and a live countdown to the next full and new moon.</div>
+      </div>
+      <div class="card">
+        <h3 id="moon-month-label">Loading…</h3>
+        <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:8px">
+          <div style="text-align:center;font-size:11px;color:var(--muted);padding:4px">Sun</div>
+          <div style="text-align:center;font-size:11px;color:var(--muted);padding:4px">Mon</div>
+          <div style="text-align:center;font-size:11px;color:var(--muted);padding:4px">Tue</div>
+          <div style="text-align:center;font-size:11px;color:var(--muted);padding:4px">Wed</div>
+          <div style="text-align:center;font-size:11px;color:var(--muted);padding:4px">Thu</div>
+          <div style="text-align:center;font-size:11px;color:var(--muted);padding:4px">Fri</div>
+          <div style="text-align:center;font-size:11px;color:var(--muted);padding:4px">Sat</div>
+        </div>
+        <div class="moon-grid" id="moon-grid"></div>
+      </div>
+      <div class="moon-info-grid">
+        <div class="moon-card">
+          <div class="title">Current Phase</div>
+          <div class="big" id="moon-phase-icon">🌙</div>
+          <div class="sub" id="moon-phase-name">Loading…</div>
+          <div class="detail" id="moon-illum">Illumination: —</div>
+        </div>
+        <div class="moon-card">
+          <div class="title">Today's Times <span style="font-size:10px">(your location)</span></div>
+          <div style="margin-top:8px">
+            <div style="display:flex;justify-content:space-between;margin-bottom:10px">
+              <span style="color:var(--muted);font-size:13px">🌅 Moonrise</span>
+              <span style="font-weight:600" id="moonrise">—</span>
+            </div>
+            <div style="display:flex;justify-content:space-between">
+              <span style="color:var(--muted);font-size:13px">🌇 Moonset</span>
+              <span style="font-weight:600" id="moonset">—</span>
+            </div>
+          </div>
+        </div>
+        <div class="moon-card">
+          <div class="title">Next Full Moon</div>
+          <div class="countdown" id="full-moon-countdown">—</div>
+          <div class="detail" id="full-moon-date" style="margin-top:6px">—</div>
+        </div>
+        <div class="moon-card">
+          <div class="title">Next New Moon</div>
+          <div class="countdown" id="new-moon-countdown">—</div>
+          <div class="detail" id="new-moon-date" style="margin-top:6px">—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Planets -->
+    <div id="sec-planets" class="section">
+      <div class="sec-header">
+        <span class="deco-icon">🪐</span>
+        <h2>Planet Visibility Tonight</h2>
+      </div>
+      <div class="intro-banner">
+        <div class="ib-deco">🔭</div>
+        <div class="ib-title">Which planets can you see tonight?</div>
+        <div class="ib-sub">Real-time positions for all seven planets — where to look, when they're highest, and how bright they'll appear from where you are.</div>
+      </div>
+      <div class="card">
+        <h3>Visible from your location</h3>
+        <table class="planet-table">
+          <thead>
+            <tr>
+              <th>Planet</th>
+              <th>Visibility</th>
+              <th>Best Time</th>
+              <th>Direction</th>
+              <th>Max Alt</th>
+              <th>Magnitude</th>
+            </tr>
+          </thead>
+          <tbody id="planet-tbody"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h3>Sky Guide for Tonight</h3>
+        <div id="planet-guide" style="font-size:14px;line-height:1.8;color:#94a3b8"></div>
+      </div>
+    </div>
+
+    <!-- Solar Events -->
+    <div id="sec-events" class="section">
+      <div class="sec-header">
+        <span class="deco-icon">☀️</span>
+        <h2>Solar &amp; Celestial Events</h2>
+      </div>
+      <div class="intro-banner">
+        <div class="ib-deco">☄️</div>
+        <div class="ib-title">Never miss a cosmic event</div>
+        <div class="ib-sub">Solar &amp; lunar eclipses, equinoxes, solstices and meteor shower peaks — each with a countdown so you can plan ahead.</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+        <div class="card card-sm">
+          <h3>Categories</h3>
+          <div id="event-filters" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
+            <button class="filter-btn active" data-filter="all" onclick="filterEvents('all')">All</button>
+            <button class="filter-btn" data-filter="eclipse" onclick="filterEvents('eclipse')">🌑 Eclipses</button>
+            <button class="filter-btn" data-filter="season" onclick="filterEvents('season')">🌸 Seasons</button>
+            <button class="filter-btn" data-filter="meteor" onclick="filterEvents('meteor')">☄️ Meteors</button>
+          </div>
+        </div>
+        <div class="card card-sm">
+          <h3>Next Up</h3>
+          <div id="next-event" style="font-size:14px"></div>
+        </div>
+      </div>
+      <div class="event-list" id="event-list"></div>
+    </div>
+
+    <!-- Star Chart -->
+    <div id="sec-starchart" class="section">
+      <div class="sec-header">
+        <span class="deco-icon">⭐</span>
+        <h2>Interactive Star Chart</h2>
+      </div>
+      <div class="chart-controls">
+        <label style="font-size:12px;color:var(--muted)">Date/Time:
+          <input type="datetime-local" id="chart-datetime">
+        </label>
+        <label style="font-size:12px;color:var(--muted)">View:
+          <select id="chart-fov">
+            <option value="90">Wide (90°)</option>
+            <option value="60" selected>Normal (60°)</option>
+            <option value="30">Zoom (30°)</option>
+          </select>
+        </label>
+        <label style="font-size:12px;color:var(--muted)">
+          <input type="checkbox" id="chart-conlines" checked> Constellations
+        </label>
+        <label style="font-size:12px;color:var(--muted)">
+          <input type="checkbox" id="chart-grid"> Grid
+        </label>
+        <button onclick="resetChart()" style="background:var(--panel2);border:1px solid var(--border);color:var(--text);padding:6px 14px;border-radius:6px;cursor:pointer;font-size:13px">Reset View</button>
+      </div>
+      <div style="text-align:center">
+        <div id="star-canvas-wrap">
+          <canvas id="star-canvas"></canvas>
+          <div class="star-tooltip" id="star-tooltip">
+            <div class="st-name" id="st-name"></div>
+            <div id="st-info"></div>
+          </div>
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-top:8px">
+          Drag to rotate • Scroll to zoom • Tap a star for info
+        </div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h3>Legend</h3>
+        <div style="display:flex;gap:20px;flex-wrap:wrap;font-size:12px;color:var(--muted)">
+          <span><span style="color:#fff;font-size:14px">●</span> Bright star (mag &lt;1)</span>
+          <span><span style="color:#ccc;font-size:12px">●</span> Medium (mag 1-3)</span>
+          <span><span style="color:#888;font-size:10px">●</span> Faint (mag 3-5)</span>
+          <span style="color:var(--accent)">— Constellation lines</span>
+          <span style="color:#ffd700">● Planets</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- APOD -->
+    <div id="sec-apod" class="section">
+      <div class="sec-header">
+        <span class="deco-icon">📸</span>
+        <h2>NASA Photo of the Day</h2>
+        <span class="badge">APOD</span>
+      </div>
+      <div id="apod-content"><div class="loader"></div></div>
+    </div>
+
+    <!-- Space Weather -->
+    <div id="sec-weather" class="section">
+      <div class="sec-header">
+        <span class="deco-icon">🌤️</span>
+        <h2>Space Weather</h2>
+        <span class="badge live">LIVE</span>
+      </div>
+      <div class="stat-grid" style="margin-bottom:16px" id="sw-stats">
+        <div class="stat"><div class="label">Kp Index</div><div class="value" id="kp-val">—</div></div>
+        <div class="stat"><div class="label">Storm Level</div><div class="value" id="storm-level" style="font-size:14px">—</div></div>
+        <div class="stat"><div class="label">Solar Wind</div><div class="value" id="sw-speed">—</div><span class="unit">km/s</span></div>
+        <div class="stat"><div class="label">Bz Field</div><div class="value" id="sw-bz">—</div><span class="unit">nT</span></div>
+      </div>
+      <div class="card">
+        <h3>Geomagnetic Activity (Kp)</h3>
+        <div class="kp-labels">
+          <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span>
+          <span>5</span><span>6</span><span>7</span><span>8</span><span>9</span>
+        </div>
+        <div class="kp-bar" id="kp-bar"></div>
+        <div style="font-size:12px;color:var(--muted);margin-top:8px" id="kp-desc"></div>
+      </div>
+      <div class="card">
+        <h3>Aurora Visibility</h3>
+        <div class="aurora-zones" id="aurora-zones"></div>
+      </div>
+      <div class="card">
+        <h3>Recent Solar Flares</h3>
+        <div id="flare-list"><div class="loader"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
