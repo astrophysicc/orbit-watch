@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Space Tracker</string>
-    <string name="title_activity_main">Space Tracker</string>
+    <string name="app_name">Orbit Watch</string>
+    <string name="title_activity_main">Orbit Watch</string>
     <string name="package_name">com.spacetracker.app</string>
     <string name="custom_url_scheme">com.spacetracker.app</string>
 </resources>

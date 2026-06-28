@@ -1,4 +1,4 @@
-# Space Tracker — Build & Publish Guide
+# Orbit Watch — Build & Publish Guide
 
 Your app exists in three forms, all from the same code:
 
@@ -30,7 +30,7 @@ npx http-server -p 3700 -c-1 .
 ```
 
 Visit `http://localhost:3700`. In Chrome or Edge you'll see an **Install** icon in the
-address bar — that installs Space Tracker as an app on your computer or phone.
+address bar — that installs Orbit Watch as an app on your computer or phone.
 
 > Tip: just double-clicking `index.html` mostly works, but some browsers block the live
 > data (NASA/ISS APIs) over `file://`. Running the server above avoids that.
@@ -54,7 +54,7 @@ address bar — that installs Space Tracker as an app on your computer or phone.
    (description, screenshots, privacy policy), and submit for review.
 
 App identity is already set:
-- **App name:** Space Tracker
+- **App name:** Orbit Watch
 - **Package / App ID:** `com.spacetracker.app`  (change in `capacitor.config.json` if you want)
 
 ---

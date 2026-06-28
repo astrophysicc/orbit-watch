@@ -1,6 +1,6 @@
 {
-  "name": "Space Tracker",
-  "short_name": "Space Tracker",
+  "name": "Orbit Watch",
+  "short_name": "Orbit Watch",
   "description": "Track the ISS, Moon phases, planets, eclipses, meteor showers, the night sky, NASA's photo of the day, and space weather — all in one place.",
   "start_url": "./index.html",
   "scope": "./",

@@ -1,5 +1,5 @@
-// Space Tracker service worker — offline app shell caching
-const CACHE = 'space-tracker-v1';
+// Orbit Watch service worker — offline app shell caching
+const CACHE = 'orbit-watch-v1';
 const ASSETS = [
   './',
   './index.html',
